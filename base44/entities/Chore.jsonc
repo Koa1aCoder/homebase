@@ -1,0 +1,63 @@
+{
+  "name": "Chore",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "FamilyMember id"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "kitchen",
+        "bedroom",
+        "bathroom",
+        "outdoor",
+        "pets",
+        "other"
+      ],
+      "default": "other"
+    },
+    "points": {
+      "type": "number",
+      "default": 10
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "default": "easy"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "recurring": {
+      "type": "string",
+      "enum": [
+        "none",
+        "daily",
+        "weekly"
+      ],
+      "default": "none"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "todo",
+        "awaiting_approval",
+        "done"
+      ],
+      "default": "todo"
+    }
+  },
+  "required": [
+    "title"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "FamilyEvent",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "HH:MM"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "school",
+        "sports",
+        "appointment",
+        "family",
+        "activity",
+        "other"
+      ],
+      "default": "family"
+    },
+    "member": {
+      "type": "string",
+      "description": "FamilyMember id"
+    },
+    "location": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "date"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "FamilyMember",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "parent",
+        "kid"
+      ],
+      "default": "kid"
+    },
+    "emoji": {
+      "type": "string",
+      "default": "\ud83d\ude42"
+    },
+    "color": {
+      "type": "string",
+      "default": "emerald"
+    },
+    "points": {
+      "type": "number",
+      "default": 0
+    },
+    "streak_days": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "FamilyGoal",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "reward": {
+      "type": "string"
+    },
+    "target_points": {
+      "type": "number",
+      "default": 1000
+    },
+    "current_points": {
+      "type": "number",
+      "default": 0
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "title"
+  ]
+}
