@@ -28,6 +28,10 @@
     "streak_days": {
       "type": "number",
       "default": 0
+    },
+    "user_id": {
+      "type": "string",
+      "description": "Linked User account id (lets a kid log in and see their own view)"
     }
   },
   "required": [

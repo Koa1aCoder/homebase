@@ -5,31 +5,63 @@ import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import GoalCard from "@/components/home/GoalCard";
+import MemberFormDialog from "@/components/family/MemberFormDialog";
+import useCurrentUser from "@/hooks/useCurrentUser";
+import { Button } from "@/components/ui/button";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 
 export default function Family() {
+  const { isParent, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
+  const [users, setUsers] = useState([]);
   const [goal, setGoal] = useState(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
 
-  useEffect(() => {
-    (async () => {
-      const [mem, gl] = await Promise.all([
-        base44.entities.FamilyMember.list(),
-        base44.entities.FamilyGoal.filter({ active: true }, "-created_date", 1),
-      ]);
-      setMembers(mem);
-      setGoal(gl[0] || null);
-      setLoading(false);
-    })();
-  }, []);
+  const load = async () => {
+    const [mem, gl] = await Promise.all([
+      base44.entities.FamilyMember.list(),
+      base44.entities.FamilyGoal.filter({ active: true }, "-created_date", 1),
+    ]);
+    setMembers(mem);
+    setGoal(gl[0] || null);
+    if (isParent) {
+      try { setUsers(await base44.entities.User.list()); } catch { setUsers([]); }
+    }
+    setLoading(false);
+  };
 
-  if (loading) return <Loading text="Loading your family..." />;
+  useEffect(() => { if (!userLoading) load(); }, [userLoading]);
+
+  const saveMember = async (data) => {
+    if (editing) {
+      await base44.entities.FamilyMember.update(editing.id, data);
+    } else {
+      await base44.entities.FamilyMember.create(data);
+    }
+    setEditing(null);
+    load();
+  };
+
+  const removeMember = async (m) => {
+    setMembers((p) => p.filter((x) => x.id !== m.id));
+    await base44.entities.FamilyMember.delete(m.id);
+  };
+
+  if (userLoading || loading) return <Loading text="Loading your family..." />;
 
   const ranked = [...members].sort((a, b) => (b.points || 0) - (a.points || 0));
 
   return (
     <div>
-      <PageHeader emoji="🏆" title="Family" subtitle="Everyone at home, and how the family is doing together." />
+      <PageHeader emoji="🏆" title="Family" subtitle="Everyone at home, and how the family is doing together.">
+        {isParent && (
+          <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
+            <Plus className="w-4 h-4 mr-1" /> Add member
+          </Button>
+        )}
+      </PageHeader>
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2" title="Leaderboard" emoji="⭐">
           {ranked.length === 0 ? (
@@ -47,6 +79,16 @@ export default function Family() {
                     </p>
                   </div>
                   <span className="text-sm font-semibold text-emerald-900">{m.points || 0} ⭐</span>
+                  {isParent && (
+                    <div className="flex gap-1">
+                      <button onClick={() => { setEditing(m); setDialogOpen(true); }} className="p-1.5 rounded-lg text-emerald-900/50 hover:bg-emerald-900/10 hover:text-emerald-900">
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button onClick={() => removeMember(m)} className="p-1.5 rounded-lg text-rose-500/70 hover:bg-rose-50 hover:text-rose-600">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -54,6 +96,15 @@ export default function Family() {
         </Card>
         <GoalCard goal={goal} />
       </div>
+      {isParent && (
+        <MemberFormDialog
+          open={dialogOpen}
+          onClose={() => { setDialogOpen(false); setEditing(null); }}
+          onSave={saveMember}
+          member={editing}
+          users={users}
+        />
+      )}
     </div>
   );
 }

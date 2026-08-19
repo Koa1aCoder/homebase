@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
+import useCurrentUser from "@/hooks/useCurrentUser";
 import Greeting from "@/components/home/Greeting";
 import QuickActions from "@/components/home/QuickActions";
 import ScheduleCard from "@/components/home/ScheduleCard";
@@ -13,36 +14,37 @@ import Loading from "@/components/homebase/Loading";
 
 export default function Home() {
   const today = format(new Date(), "yyyy-MM-dd");
+  const { user, isParent, member, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState(null);
-  const [members, setMembers] = useState([]);
   const [chores, setChores] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [events, setEvents] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [members, setMembers] = useState([]);
   const [goal, setGoal] = useState(null);
 
   const load = async () => {
-    const [me, mem, ch, tk, ev, nt, gl] = await Promise.all([
-      base44.auth.me(),
-      base44.entities.FamilyMember.list(),
+    const [ch, tk, ev, nt, mem, gl] = await Promise.all([
       base44.entities.Chore.list("-created_date", 50),
-      base44.entities.Task.filter({ completed: false }, "due_date", 5),
+      base44.entities.Task.filter({ completed: false }, "due_date", 6),
       base44.entities.FamilyEvent.filter({ date: today }, "start_time"),
       base44.entities.Notification.list("-created_date", 4),
+      base44.entities.FamilyMember.list(),
       base44.entities.FamilyGoal.filter({ active: true }, "-created_date", 1),
     ]);
-    setUser(me);
     setMembers(mem);
-    setChores(ch.filter((c) => !c.due_date || c.due_date <= today).slice(0, 6));
-    setTasks(tk);
+    setGoal(gl[0] || null);
     setEvents(ev);
     setNotifications(nt);
-    setGoal(gl[0] || null);
+    // Kids only see their own chores/tasks; parents see everything.
+    const myId = member?.id;
+    const mine = (x) => !isParent && myId ? x.assigned_to === myId : true;
+    setChores(ch.filter((c) => (!c.due_date || c.due_date <= today) && mine(c)).slice(0, 6));
+    setTasks(tk.filter(mine));
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (!userLoading) load(); }, [userLoading]);
 
   const completeChore = async (chore) => {
     setChores((prev) => prev.map((c) => (c.id === chore.id ? { ...c, status: "awaiting_approval" } : c)));
@@ -54,7 +56,9 @@ export default function Home() {
     await base44.entities.Task.update(task.id, { completed: true });
   };
 
-  if (loading) return <Loading />;
+  if (userLoading || loading) return <Loading />;
+
+  const pointsMembers = isParent ? members : (member ? [member] : []);
 
   return (
     <div>
@@ -68,7 +72,7 @@ export default function Home() {
         </div>
         <div className="space-y-5">
           <GoalCard goal={goal} />
-          <PointsCard members={members} />
+          <PointsCard members={pointsMembers} />
           <NotificationsCard notifications={notifications} />
         </div>
       </div>
