@@ -39,8 +39,9 @@ export default function Chores() {
   const visible = isParent ? chores : chores.filter((c) => c.assigned_to === member?.id);
 
   const approve = async (chore) => {
-    setChores((p) => p.map((c) => (c.id === chore.id ? { ...c, status: "done" } : c)));
-    await base44.entities.Chore.update(chore.id, { status: "done" });
+    const today = new Date().toISOString().slice(0, 10);
+    setChores((p) => p.map((c) => (c.id === chore.id ? { ...c, status: "done", completed_date: today } : c)));
+    await base44.entities.Chore.update(chore.id, { status: "done", completed_date: today });
     const m = members.find((mm) => mm.id === chore.assigned_to);
     if (m) await base44.entities.FamilyMember.update(m.id, { points: (m.points || 0) + (chore.points || 0) });
     load();

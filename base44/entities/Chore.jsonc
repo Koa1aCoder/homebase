@@ -55,6 +55,11 @@
         "done"
       ],
       "default": "todo"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the chore was approved and marked done"
     }
   },
   "required": [

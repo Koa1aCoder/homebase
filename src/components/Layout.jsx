@@ -50,7 +50,7 @@ export default function Layout() {
         </div>
       </main>
 
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 grid grid-cols-7 gap-0.5 border-t border-emerald-900/8 bg-[#FBFAF6]/95 backdrop-blur px-1 pt-2 pb-3">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 grid grid-cols-4 gap-0.5 border-t border-emerald-900/8 bg-[#FBFAF6]/95 backdrop-blur px-1 pt-2 pb-3">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
