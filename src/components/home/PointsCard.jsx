@@ -5,7 +5,7 @@ import Empty from "@/components/homebase/Empty";
 export default function PointsCard({ members }) {
   const total = members.reduce((s, m) => s + (m.points || 0), 0);
   return (
-    <Card title="Family points" emoji="⭐" to="/family" action="Leaderboard">
+    <Card title="Family points" emoji="⭐" to="/leaderboard" action="Leaderboard">
       <p className="font-display text-4xl tracking-tight text-emerald-950">{total.toLocaleString()} ⭐</p>
       <p className="text-xs text-emerald-900/45 mt-1">earned together this season</p>
       {members.length === 0 ? (

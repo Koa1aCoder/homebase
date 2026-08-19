@@ -21,6 +21,7 @@ import Family from '@/pages/Family';
 import Notifications from '@/pages/Notifications';
 import Settings from '@/pages/Settings';
 import Progress from '@/pages/Progress';
+import Leaderboard from '@/pages/Leaderboard';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -60,6 +61,7 @@ const AuthenticatedApp = () => {
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/family" element={<Family />} />
           <Route path="/progress" element={<Progress />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/settings" element={<Settings />} />
         </Route>

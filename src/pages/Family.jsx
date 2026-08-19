@@ -63,7 +63,7 @@ export default function Family() {
         )}
       </PageHeader>
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2" title="Leaderboard" emoji="⭐">
+        <Card className="lg:col-span-2" title="Leaderboard" emoji="⭐" to="/leaderboard" action="Star board">
           {ranked.length === 0 ? (
             <Empty emoji="👨‍👩‍👧" text="No family members yet." />
           ) : (
