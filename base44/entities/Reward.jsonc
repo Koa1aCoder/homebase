@@ -1,0 +1,31 @@
+{
+  "name": "Reward",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "cost": {
+      "type": "number",
+      "default": 10
+    },
+    "emoji": {
+      "type": "string",
+      "default": "\ud83c\udf81"
+    },
+    "stock": {
+      "type": "number",
+      "description": "Units available, or null for unlimited"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "title"
+  ]
+}

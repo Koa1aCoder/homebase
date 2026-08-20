@@ -1,0 +1,39 @@
+{
+  "name": "Redemption",
+  "type": "object",
+  "properties": {
+    "reward_id": {
+      "type": "string"
+    },
+    "reward_title": {
+      "type": "string"
+    },
+    "reward_emoji": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string",
+      "description": "FamilyMember id"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "points_spent": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "fulfilled",
+        "cancelled"
+      ],
+      "default": "pending"
+    }
+  },
+  "required": [
+    "reward_id",
+    "member_id",
+    "points_spent"
+  ]
+}
