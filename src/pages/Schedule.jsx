@@ -40,10 +40,13 @@ export default function Schedule() {
 
   if (loading) return <Loading text="Loading the calendar..." />;
 
-  const grouped = events.reduce((acc, e) => {
-    (acc[e.date] = acc[e.date] || []).push(e);
-    return acc;
-  }, {});
+  const today = format(new Date(), "yyyy-MM-dd");
+  const grouped = events
+    .filter((e) => e.date >= today)
+    .reduce((acc, e) => {
+      (acc[e.date] = acc[e.date] || []).push(e);
+      return acc;
+    }, {});
   const nameOf = (id) => members.find((m) => m.id === id)?.name;
 
   return (
