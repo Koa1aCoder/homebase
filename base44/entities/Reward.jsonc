@@ -16,6 +16,24 @@
       "type": "string",
       "default": "\ud83c\udf81"
     },
+    "category": {
+      "type": "string",
+      "enum": [
+        "gaming",
+        "food",
+        "creativity",
+        "sports",
+        "family",
+        "learning",
+        "privileges",
+        "physical",
+        "experiences",
+        "achievements",
+        "mystery",
+        "custom"
+      ],
+      "default": "custom"
+    },
     "stock": {
       "type": "number",
       "description": "Units available, or null for unlimited"

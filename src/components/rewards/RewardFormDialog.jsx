@@ -4,14 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CATEGORIES } from "./rewardCategories";
 
-const EMOJIS = ["🎁", "🎮", "🍦", "🎬", "🍪", "⚽", "🎨", "🕹️", "🍫", "🎢", "🚲", "📚", "🧸", "🎟️", "🍕", "🛒"];
+const EMOJIS = ["🎁", "🎮", "🍦", "🎬", "🍪", "⚽", "🎨", "🕹️", "🍫", "🎢", "🚲", "📚", "🧸", "🎟️", "🍕", "🛒", "🌟", "🏆", "🏠", "👨‍👩‍👧"];
 
 export default function RewardFormDialog({ open, onClose, onSave, reward }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [cost, setCost] = useState(10);
   const [emoji, setEmoji] = useState("🎁");
+  const [category, setCategory] = useState("custom");
   const [stock, setStock] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -21,6 +24,7 @@ export default function RewardFormDialog({ open, onClose, onSave, reward }) {
       setDescription(reward?.description || "");
       setCost(reward?.cost ?? 10);
       setEmoji(reward?.emoji || "🎁");
+      setCategory(reward?.category || "custom");
       setStock(reward?.stock != null ? String(reward.stock) : "");
     }
   }, [open, reward]);
@@ -34,6 +38,7 @@ export default function RewardFormDialog({ open, onClose, onSave, reward }) {
         description: description.trim(),
         cost: Number(cost) || 0,
         emoji,
+        category,
         stock: stock === "" ? null : Number(stock),
       });
     } finally {
@@ -56,6 +61,17 @@ export default function RewardFormDialog({ open, onClose, onSave, reward }) {
           <div>
             <Label>Description</Label>
             <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What the kid gets…" className="mt-1.5" rows={2} />
+          </div>
+          <div>
+            <Label>Category</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>{c.emoji} {c.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <Label>Emoji</Label>
