@@ -18,6 +18,7 @@ export default function RewardShop() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [redeemFor, setRedeemFor] = useState("");
 
   const load = async () => {
     const [r, red, mems] = await Promise.all([
@@ -37,20 +38,20 @@ export default function RewardShop() {
   const myPoints = currentMember?.points || 0;
   const activeRewards = rewards.filter((r) => r.active && (r.stock == null || r.stock > 0));
 
-  const redeem = async (reward) => {
-    if (!currentMember || myPoints < reward.cost) return;
+  const redeem = async (reward, member = currentMember) => {
+    if (!member || (member.points || 0) < reward.cost) return;
     setBusy(true);
     try {
       await base44.entities.Redemption.create({
         reward_id: reward.id,
         reward_title: reward.title,
         reward_emoji: reward.emoji || "🎁",
-        member_id: currentMember.id,
-        member_name: currentMember.name,
+        member_id: member.id,
+        member_name: member.name,
         points_spent: reward.cost,
         status: "pending",
       });
-      await base44.entities.FamilyMember.update(currentMember.id, { points: myPoints - reward.cost });
+      await base44.entities.FamilyMember.update(member.id, { points: (member.points || 0) - reward.cost });
       if (reward.stock != null && reward.stock > 0) {
         const newStock = reward.stock - 1;
         await base44.entities.Reward.update(reward.id, { stock: newStock, active: newStock > 0 });
@@ -90,6 +91,7 @@ export default function RewardShop() {
 
   if (loading || busy) return <Loading />;
 
+  const redeemMember = members.find((m) => m.id === redeemFor) || members.find((m) => m.role === "kid") || members[0] || null;
   const myRedemptions = redemptions.filter((r) => r.member_id === currentMember?.id);
   const myPending = myRedemptions.filter((r) => r.status === "pending");
   const pendingApprovals = redemptions.filter((r) => r.status === "pending");
@@ -209,6 +211,18 @@ export default function RewardShop() {
 
           <Card title="Reward catalog" emoji="🗂️">
             <p className="text-xs text-emerald-900/50 mb-4">Toggle rewards on or off for your family, or edit the cost.</p>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-xs font-medium text-emerald-900/60">Redeem for:</span>
+              <select
+                value={redeemMember?.id || ""}
+                onChange={(e) => setRedeemFor(e.target.value)}
+                className="text-sm rounded-lg border border-emerald-900/12 bg-white px-2.5 py-1.5 text-emerald-900 focus:outline-none focus:ring-1 focus:ring-emerald-700"
+              >
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>{m.emoji} {m.name} ({m.points || 0} pts)</option>
+                ))}
+              </select>
+            </div>
             <FilterChips />
             {parentFiltered.length === 0 ? (
               <Empty emoji="🎁" text="No rewards in this category." />
@@ -235,6 +249,14 @@ export default function RewardShop() {
                     {r.description && <p className="text-xs text-emerald-900/60 mt-2">{r.description}</p>}
                     <p className="text-[11px] text-emerald-900/45 mt-2">{r.stock == null ? "Unlimited" : `${r.stock} in stock`}</p>
                     <div className="flex gap-2 mt-2">
+                      <Button
+                        size="sm"
+                        disabled={!redeemMember || !r.active || (redeemMember.points || 0) < r.cost}
+                        onClick={() => redeem(r, redeemMember)}
+                        className={`${redeemMember && r.active && (redeemMember.points || 0) >= r.cost ? "bg-emerald-900 text-emerald-50 hover:bg-emerald-800" : "bg-emerald-100 text-emerald-900/40"}`}
+                      >
+                        Redeem
+                      </Button>
                       <Button variant="outline" size="sm" onClick={() => { setEditing(r); setDialogOpen(true); }}>Edit</Button>
                       <Button variant="ghost" size="sm" onClick={() => deleteReward(r)} className="text-rose-600 hover:text-rose-700">Delete</Button>
                     </div>
