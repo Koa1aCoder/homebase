@@ -4,7 +4,6 @@ import PageHeader from "@/components/homebase/PageHeader";
 import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
-import GoalCard from "@/components/home/GoalCard";
 import MemberFormDialog from "@/components/family/MemberFormDialog";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
@@ -15,17 +14,12 @@ export default function Family() {
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
   const [users, setUsers] = useState([]);
-  const [goal, setGoal] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
   const load = async () => {
-    const [mem, gl] = await Promise.all([
-      base44.entities.FamilyMember.list(),
-      base44.entities.FamilyGoal.filter({ active: true }, "-created_date", 1),
-    ]);
+    const mem = await base44.entities.FamilyMember.list();
     setMembers(mem);
-    setGoal(gl[0] || null);
     if (isParent) {
       try { setUsers(await base44.entities.User.list()); } catch { setUsers([]); }
     }
@@ -62,8 +56,8 @@ export default function Family() {
           </Button>
         )}
       </PageHeader>
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2" title="Leaderboard" emoji="⭐" to="/leaderboard" action="Star board">
+      <div className="grid gap-5">
+        <Card title="Leaderboard" emoji="⭐" to="/leaderboard" action="Star board">
           {ranked.length === 0 ? (
             <Empty emoji="👨‍👩‍👧" text="No family members yet." />
           ) : (
@@ -94,7 +88,6 @@ export default function Family() {
             </ul>
           )}
         </Card>
-        <GoalCard goal={goal} />
       </div>
       {isParent && (
         <MemberFormDialog
