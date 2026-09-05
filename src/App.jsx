@@ -23,6 +23,7 @@ import Settings from '@/pages/Settings';
 import Progress from '@/pages/Progress';
 import Leaderboard from '@/pages/Leaderboard';
 import RewardShop from '@/pages/RewardShop';
+import Assistant from '@/pages/Assistant';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
           <Route path="/progress" element={<Progress />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/rewards" element={<RewardShop />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
