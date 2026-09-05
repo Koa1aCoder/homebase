@@ -6,6 +6,7 @@ import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import ChoreFormDialog from "@/components/chores/ChoreFormDialog";
+import PinGate from "@/components/chores/PinGate";
 import { Button } from "@/components/ui/button";
 import { Plus, Check, Pencil, Trash2 } from "lucide-react";
 
@@ -22,6 +23,8 @@ export default function Chores() {
   const [members, setMembers] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pending, setPending] = useState(null);
 
   const load = async () => {
     const [ch, mem] = await Promise.all([
@@ -116,7 +119,7 @@ export default function Chores() {
                           </Button>
                         )}
                         {col.key === "awaiting_approval" && isParent && (
-                          <Button size="sm" onClick={() => approve(c)} className="h-7 rounded-full bg-emerald-700 text-white hover:bg-emerald-600 text-xs">
+                          <Button size="sm" onClick={() => { setPending(c); setPinOpen(true); }} className="h-7 rounded-full bg-emerald-700 text-white hover:bg-emerald-600 text-xs">
                             <Check className="w-3 h-3 mr-1" /> Approve
                           </Button>
                         )}
@@ -146,6 +149,7 @@ export default function Chores() {
         chore={editing}
         members={members}
       />
+      <PinGate open={pinOpen} onOpenChange={setPinOpen} onSuccess={() => pending && approve(pending)} />
     </div>
   );
 }
