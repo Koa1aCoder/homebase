@@ -218,7 +218,7 @@ export default function RewardShop() {
                 onChange={(e) => setRedeemFor(e.target.value)}
                 className="text-sm rounded-lg border border-emerald-900/12 bg-white px-2.5 py-1.5 text-emerald-900 focus:outline-none focus:ring-1 focus:ring-emerald-700"
               >
-                {members.map((m) => (
+                {members.filter((m) => m.role === "kid").map((m) => (
                   <option key={m.id} value={m.id}>{m.emoji} {m.name} ({m.points || 0} pts)</option>
                 ))}
               </select>

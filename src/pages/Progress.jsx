@@ -29,7 +29,7 @@ export default function Progress() {
         base44.entities.FamilyMember.list(),
         base44.entities.Chore.list("-created_date"),
       ]);
-      setMembers(mem);
+      setMembers(mem.filter((m) => m.role === "kid"));
       setChores(ch);
       setLoading(false);
     })();
