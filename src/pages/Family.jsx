@@ -5,6 +5,7 @@ import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import MemberFormDialog from "@/components/family/MemberFormDialog";
+import PinGate from "@/components/chores/PinGate";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -16,6 +17,8 @@ export default function Family() {
   const [users, setUsers] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
 
   const load = async () => {
     const mem = await base44.entities.FamilyMember.list();
@@ -51,7 +54,7 @@ export default function Family() {
     <div>
       <PageHeader emoji="🏆" title="Family" subtitle="Everyone at home, and how the family is doing together.">
         {isParent && (
-          <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
+          <Button onClick={() => { setPendingAction(() => () => { setEditing(null); setDialogOpen(true); }); setPinOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
             <Plus className="w-4 h-4 mr-1" /> Add member
           </Button>
         )}
@@ -75,10 +78,10 @@ export default function Family() {
                   <span className="text-sm font-semibold text-emerald-900">{m.points || 0} ⭐</span>
                   {isParent && (
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditing(m); setDialogOpen(true); }} className="p-1.5 rounded-lg text-emerald-900/50 hover:bg-emerald-900/10 hover:text-emerald-900">
+                      <button onClick={() => { setPendingAction(() => () => { setEditing(m); setDialogOpen(true); }); setPinOpen(true); }} className="p-1.5 rounded-lg text-emerald-900/50 hover:bg-emerald-900/10 hover:text-emerald-900">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button onClick={() => removeMember(m)} className="p-1.5 rounded-lg text-rose-500/70 hover:bg-rose-50 hover:text-rose-600">
+                      <button onClick={() => { setPendingAction(() => () => removeMember(m)); setPinOpen(true); }} className="p-1.5 rounded-lg text-rose-500/70 hover:bg-rose-50 hover:text-rose-600">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -97,6 +100,9 @@ export default function Family() {
           member={editing}
           users={users}
         />
+      )}
+      {isParent && (
+        <PinGate open={pinOpen} onOpenChange={setPinOpen} onSuccess={() => pendingAction && pendingAction()} />
       )}
     </div>
   );
