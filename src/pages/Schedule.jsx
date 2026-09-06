@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { format, parseISO } from "date-fns";
+import { addMonths, format, subMonths } from "date-fns";
 import PageHeader from "@/components/homebase/PageHeader";
-import Card from "@/components/homebase/Card";
-import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
+import MonthCalendar from "@/components/schedule/MonthCalendar";
+import DayAgenda from "@/components/schedule/DayAgenda";
 import EventFormDialog from "@/components/schedule/EventFormDialog";
 import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 export default function Schedule() {
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState([]);
   const [members, setMembers] = useState([]);
+  const [monthDate, setMonthDate] = useState(new Date());
+  const [selected, setSelected] = useState(new Date());
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -40,50 +43,48 @@ export default function Schedule() {
 
   if (loading) return <Loading text="Loading the calendar..." />;
 
-  const today = format(new Date(), "yyyy-MM-dd");
-  const grouped = events
-    .filter((e) => e.date >= today)
-    .reduce((acc, e) => {
-      (acc[e.date] = acc[e.date] || []).push(e);
-      return acc;
-    }, {});
-  const nameOf = (id) => members.find((m) => m.id === id)?.name;
-
   return (
     <div>
       <PageHeader emoji="📅" title="Schedule" subtitle="School, sports, appointments and family time.">
-        <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800">
-          + Add event
+        <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
+          <Plus className="w-4 h-4 mr-1" /> Add event
         </Button>
       </PageHeader>
-      {Object.keys(grouped).length === 0 ? (
-        <Card title="Upcoming" emoji="🗓️">
-          <Empty emoji="🌤️" text="No events yet — tap “Add event” to fill the calendar." />
-        </Card>
-      ) : (
-        <div className="space-y-5">
-          {Object.entries(grouped).map(([date, items]) => (
-            <Card key={date} title={format(parseISO(date), "EEEE, MMMM d")} emoji="🗓️">
-              <ul className="space-y-3">
-                {items.map((e) => (
-                  <li key={e.id} className="flex items-start gap-4 group">
-                    <span className="w-14 shrink-0 text-xs font-medium text-emerald-800 pt-0.5">{e.start_time || "All day"}</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-emerald-950">{e.title}</p>
-                      <p className="text-xs text-emerald-900/45">{[nameOf(e.member), e.location, e.kind].filter(Boolean).join(" · ")}</p>
-                    </div>
-                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button variant="ghost" size="sm" onClick={() => { setEditing(e); setDialogOpen(true); }} className="text-emerald-700">Edit</Button>
-                      <Button variant="ghost" size="sm" onClick={() => deleteEvent(e)} className="text-rose-600 hover:text-rose-700">Delete</Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-3xl border border-emerald-900/10 bg-white p-5">
+          <div className="flex items-center justify-between mb-4">
+            <button onClick={() => setMonthDate(subMonths(monthDate, 1))} className="p-2 rounded-full hover:bg-emerald-900/5" aria-label="Previous month">
+              <ChevronLeft className="w-4 h-4 text-emerald-900" />
+            </button>
+            <button
+              onClick={() => { setMonthDate(new Date()); setSelected(new Date()); }}
+              className="font-display text-xl text-emerald-950 capitalize"
+            >
+              {format(monthDate, "MMMM yyyy")}
+            </button>
+            <button onClick={() => setMonthDate(addMonths(monthDate, 1))} className="p-2 rounded-full hover:bg-emerald-900/5" aria-label="Next month">
+              <ChevronRight className="w-4 h-4 text-emerald-900" />
+            </button>
+          </div>
+          <MonthCalendar monthDate={monthDate} selected={selected} events={events} onSelect={setSelected} />
         </div>
-      )}
-      <EventFormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onSave={saveEvent} event={editing} members={members} />
+        <div className="rounded-3xl border border-emerald-900/10 bg-white p-5">
+          <DayAgenda
+            day={selected}
+            events={events}
+            members={members}
+            onEdit={(e) => { setEditing(e); setDialogOpen(true); }}
+            onDelete={deleteEvent}
+          />
+        </div>
+      </div>
+      <EventFormDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSave={saveEvent}
+        event={editing}
+        members={members}
+      />
     </div>
   );
 }
