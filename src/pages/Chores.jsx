@@ -6,9 +6,10 @@ import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import ChoreFormDialog from "@/components/chores/ChoreFormDialog";
+import TemplateManagerDialog from "@/components/chores/TemplateManagerDialog";
 import PinGate from "@/components/chores/PinGate";
 import { Button } from "@/components/ui/button";
-import { Plus, Check, Pencil, Trash2 } from "lucide-react";
+import { Plus, Check, Pencil, Trash2, LayoutTemplate } from "lucide-react";
 
 const columns = [
   { key: "todo", label: "To do", emoji: "🧹" },
@@ -25,6 +26,7 @@ export default function Chores() {
   const [editing, setEditing] = useState(null);
   const [pinOpen, setPinOpen] = useState(false);
   const [pending, setPending] = useState(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
 
   const load = async () => {
     const [ch, mem] = await Promise.all([
@@ -88,9 +90,14 @@ export default function Chores() {
         subtitle={isParent ? "Manage and approve the family's chores." : "Complete chores to earn points."}
       >
         {isParent && (
-          <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
-            <Plus className="w-4 h-4 mr-1" /> Add chore
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setTemplatesOpen(true)} variant="outline" className="rounded-full">
+              <LayoutTemplate className="w-4 h-4 mr-1" /> Routines
+            </Button>
+            <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
+              <Plus className="w-4 h-4 mr-1" /> Add chore
+            </Button>
+          </div>
         )}
       </PageHeader>
       <div className="grid gap-5 md:grid-cols-3">
@@ -150,6 +157,12 @@ export default function Chores() {
         members={members}
       />
       <PinGate open={pinOpen} onOpenChange={setPinOpen} onSuccess={() => pending && approve(pending)} />
+      <TemplateManagerDialog
+        open={templatesOpen}
+        onClose={() => setTemplatesOpen(false)}
+        members={members}
+        onApplied={load}
+      />
     </div>
   );
 }
