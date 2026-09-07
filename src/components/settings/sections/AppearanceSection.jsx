@@ -78,6 +78,16 @@ export default function AppearanceSection({ prefs, setPref }) {
         <Row label="Compact layout" description="Tighter spacing">
           <Toggle checked={!!prefs.compact} onChange={(v) => setPref("compact", v)} />
         </Row>
+        <Row label="Time format" description="12-hour or 24-hour clock">
+          <Segmented
+            value={prefs.timeFormat}
+            onChange={(v) => setPref("timeFormat", v)}
+            options={[
+              { value: "12h", label: "12h" },
+              { value: "24h", label: "24h" },
+            ]}
+          />
+        </Row>
       </SettingsCard>
     </div>
   );

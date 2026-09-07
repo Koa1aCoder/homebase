@@ -41,6 +41,7 @@ const defaults = {
   language: "en",
   timezone: "auto",
   dateFormat: "MM/DD/YYYY",
+  timeFormat: "12h",
   startOfWeek: "sunday",
 };
 

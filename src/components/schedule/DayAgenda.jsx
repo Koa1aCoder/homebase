@@ -2,6 +2,8 @@ import React from "react";
 import { format } from "date-fns";
 import { Pencil, Trash2 } from "lucide-react";
 import Empty from "@/components/homebase/Empty";
+import usePreferences from "@/hooks/usePreferences";
+import { formatTime } from "@/lib/time";
 
 const KIND_EMOJI = {
   school: "🎒",
@@ -13,6 +15,7 @@ const KIND_EMOJI = {
 };
 
 export default function DayAgenda({ day, events, members, onEdit, onDelete }) {
+  const { prefs } = usePreferences();
   const nameOf = (id) => members.find((m) => m.id === id)?.name;
   const key = format(day, "yyyy-MM-dd");
   const items = events
@@ -32,7 +35,7 @@ export default function DayAgenda({ day, events, members, onEdit, onDelete }) {
           {items.map((e) => (
             <li key={e.id} className="flex gap-3 rounded-2xl bg-[#F7F5EF] px-4 py-3">
               <div className="w-14 shrink-0 pt-0.5">
-                <p className="text-xs font-semibold text-emerald-800">{e.start_time || "All day"}</p>
+                <p className="text-xs font-semibold text-emerald-800">{formatTime(e.start_time, prefs.timeFormat)}</p>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-emerald-950 flex items-center gap-1.5">

@@ -18,7 +18,7 @@ const columns = [
 ];
 
 export default function Chores() {
-  const { isParent, member, loading: userLoading } = useCurrentUser();
+  const { isParent, member, familyMembers, familyMemberIds, familyKey, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [chores, setChores] = useState([]);
   const [members, setMembers] = useState([]);
@@ -29,12 +29,9 @@ export default function Chores() {
   const [templatesOpen, setTemplatesOpen] = useState(false);
 
   const load = async () => {
-    const [ch, mem] = await Promise.all([
-      base44.entities.Chore.list("-created_date"),
-      base44.entities.FamilyMember.list(),
-    ]);
-    setChores(ch);
-    setMembers(mem);
+    const ch = await base44.entities.Chore.list("-created_date");
+    setChores(ch.filter((c) => familyMemberIds.has(c.assigned_to) || c.created_by_id === familyKey));
+    setMembers(familyMembers);
     setLoading(false);
   };
 

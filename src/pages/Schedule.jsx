@@ -6,10 +6,12 @@ import Loading from "@/components/homebase/Loading";
 import MonthCalendar from "@/components/schedule/MonthCalendar";
 import DayAgenda from "@/components/schedule/DayAgenda";
 import EventFormDialog from "@/components/schedule/EventFormDialog";
+import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 export default function Schedule() {
+  const { familyMembers, familyMemberIds, familyKey, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState([]);
   const [members, setMembers] = useState([]);
@@ -19,16 +21,13 @@ export default function Schedule() {
   const [editing, setEditing] = useState(null);
 
   const load = async () => {
-    const [ev, mem] = await Promise.all([
-      base44.entities.FamilyEvent.list("date"),
-      base44.entities.FamilyMember.list(),
-    ]);
-    setEvents(ev);
-    setMembers(mem);
+    const ev = await base44.entities.FamilyEvent.list("date");
+    setEvents(ev.filter((e) => familyMemberIds.has(e.member) || (!e.member && e.created_by_id === familyKey)));
+    setMembers(familyMembers);
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (!userLoading) load(); }, [userLoading]);
 
   const saveEvent = async (data) => {
     if (editing) await base44.entities.FamilyEvent.update(editing.id, data);
@@ -41,7 +40,7 @@ export default function Schedule() {
     await load();
   };
 
-  if (loading) return <Loading text="Loading the calendar..." />;
+  if (userLoading || loading) return <Loading text="Loading the calendar..." />;
 
   return (
     <div>

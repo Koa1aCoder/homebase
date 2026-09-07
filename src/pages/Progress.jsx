@@ -5,6 +5,7 @@ import PageHeader from "@/components/homebase/PageHeader";
 import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
+import useCurrentUser from "@/hooks/useCurrentUser";
 import {
   BarChart,
   Bar,
@@ -19,23 +20,22 @@ import {
 const COLORS = ["#047857", "#0891b2", "#d97706", "#be185d", "#7c3aed", "#65a30d"];
 
 export default function Progress() {
+  const { familyMembers, familyMemberIds, familyKey, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
   const [chores, setChores] = useState([]);
 
   useEffect(() => {
+    if (userLoading) return;
     (async () => {
-      const [mem, ch] = await Promise.all([
-        base44.entities.FamilyMember.list(),
-        base44.entities.Chore.list("-created_date"),
-      ]);
-      setMembers(mem.filter((m) => m.role === "kid"));
-      setChores(ch);
+      const ch = await base44.entities.Chore.list("-created_date");
+      setChores(ch.filter((c) => familyMemberIds.has(c.assigned_to) || c.created_by_id === familyKey));
+      setMembers(familyMembers.filter((m) => m.role === "kid"));
       setLoading(false);
     })();
-  }, []);
+  }, [userLoading]);
 
-  if (loading) return <Loading text="Loading progress..." />;
+  if (userLoading || loading) return <Loading text="Loading progress..." />;
 
   const today = new Date();
   const days = [...Array(7)].map((_, i) => subDays(today, 6 - i));

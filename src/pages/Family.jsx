@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 
 export default function Family() {
-  const { isParent, loading: userLoading } = useCurrentUser();
+  const { isParent, familyKey, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
   const [users, setUsers] = useState([]);
@@ -22,7 +22,7 @@ export default function Family() {
 
   const load = async () => {
     const mem = await base44.entities.FamilyMember.list();
-    setMembers(mem);
+    setMembers(mem.filter((m) => m.created_by_id === familyKey));
     if (isParent) {
       try { setUsers(await base44.entities.User.list()); } catch { setUsers([]); }
     }

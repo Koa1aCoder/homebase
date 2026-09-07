@@ -14,7 +14,7 @@ import Loading from "@/components/homebase/Loading";
 
 export default function Home() {
   const today = format(new Date(), "yyyy-MM-dd");
-  const { user, isParent, member, loading: userLoading } = useCurrentUser();
+  const { user, isParent, member, familyMembers, familyMemberIds, familyKey, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [chores, setChores] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -24,23 +24,23 @@ export default function Home() {
   const [goal, setGoal] = useState(null);
 
   const load = async () => {
-    const [ch, tk, ev, nt, mem, gl] = await Promise.all([
+    const [ch, tk, ev, nt, gl] = await Promise.all([
       base44.entities.Chore.list("-created_date", 50),
       base44.entities.Task.filter({ completed: false }, "due_date", 6),
       base44.entities.FamilyEvent.filter({ date: today }, "start_time"),
       base44.entities.Notification.list("-created_date", 4),
-      base44.entities.FamilyMember.list(),
       base44.entities.FamilyGoal.filter({ active: true }, "-created_date", 1),
     ]);
-    setMembers(mem);
-    setGoal(gl[0] || null);
-    setEvents(ev);
-    setNotifications(nt);
-    // Kids only see their own chores/tasks; parents see everything.
+    setMembers(familyMembers);
+    setGoal(gl.find((g) => g.created_by_id === familyKey) || null);
+    setEvents(ev.filter((e) => familyMemberIds.has(e.member) || (!e.member && e.created_by_id === familyKey)));
+    setNotifications(nt.filter((n) => n.created_by_id === familyKey));
+    // Kids only see their own chores/tasks; parents see the family's.
     const myId = member?.id;
     const mine = (x) => !isParent && myId ? x.assigned_to === myId : true;
-    setChores(ch.filter((c) => (!c.due_date || c.due_date <= today) && mine(c)).slice(0, 6));
-    setTasks(tk.filter(mine));
+    const inFamily = (id) => familyMemberIds.has(id);
+    setChores(ch.filter((c) => (!c.due_date || c.due_date <= today) && mine(c) && inFamily(c.assigned_to)).slice(0, 6));
+    setTasks(tk.filter((t) => mine(t) && inFamily(t.assigned_to)));
     setLoading(false);
   };
 
@@ -58,7 +58,7 @@ export default function Home() {
 
   if (userLoading || loading) return <Loading />;
 
-  const pointsMembers = isParent ? members : (member ? [member] : []);
+  const pointsMembers = isParent ? familyMembers : (member ? [member] : []);
 
   return (
     <div>
