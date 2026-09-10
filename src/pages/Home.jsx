@@ -7,7 +7,7 @@ import QuickActions from "@/components/home/QuickActions";
 import ScheduleCard from "@/components/home/ScheduleCard";
 import ChoresCard from "@/components/home/ChoresCard";
 import TasksCard from "@/components/home/TasksCard";
-import PointsCard from "@/components/home/PointsCard";
+import FamilyLeaderboardCard from "@/components/home/FamilyLeaderboardCard";
 import GoalCard from "@/components/home/GoalCard";
 import NotificationsCard from "@/components/home/NotificationsCard";
 import Loading from "@/components/homebase/Loading";
@@ -58,8 +58,6 @@ export default function Home() {
 
   if (userLoading || loading) return <Loading />;
 
-  const pointsMembers = isParent ? familyMembers : (member ? [member] : []);
-
   return (
     <div>
       <Greeting name={user?.full_name?.split(" ")[0]} />
@@ -72,7 +70,7 @@ export default function Home() {
         </div>
         <div className="space-y-5">
           <GoalCard goal={goal} />
-          <PointsCard members={pointsMembers} />
+          <FamilyLeaderboardCard />
           <NotificationsCard notifications={notifications} />
         </div>
       </div>
