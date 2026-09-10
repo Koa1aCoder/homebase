@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/homebase/PageHeader";
 import Card from "@/components/homebase/Card";
-import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import NotificationFormDialog from "@/components/notifications/NotificationFormDialog";
 import useCurrentUser from "@/hooks/useCurrentUser";
@@ -39,10 +38,8 @@ export default function Notifications() {
           </Button>
         )}
       </PageHeader>
-      <Card title="Recent" emoji="📥">
-        {items.length === 0 ? (
-          <Empty text="You're all caught up! Nothing needs your attention right now." />
-        ) : (
+      {items.length > 0 && (
+        <Card title="Recent" emoji="📥">
           <ul className="divide-y divide-emerald-900/8">
             {items.map((n) => (
               <li key={n.id} className="flex gap-3.5 py-3.5 first:pt-0 last:pb-0">
@@ -54,8 +51,8 @@ export default function Notifications() {
               </li>
             ))}
           </ul>
-        )}
-      </Card>
+        </Card>
+      )}
       {isParent && (
         <NotificationFormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onSave={send} />
       )}
