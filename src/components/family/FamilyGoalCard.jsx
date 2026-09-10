@@ -46,6 +46,10 @@ export default function FamilyGoalCard() {
       current_points: 0,
       active: true,
     });
+    await base44.entities.FamilyMember.updateMany(
+      { created_by_id: familyKey },
+      { $set: { points: 0 } }
+    );
     setRewardId("");
     await load();
   };

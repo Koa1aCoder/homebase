@@ -23,7 +23,7 @@ export default function Family() {
 
   const load = async () => {
     const mem = await base44.entities.FamilyMember.list();
-    setMembers(mem.filter((m) => m.created_by_id === familyKey));
+    setMembers(mem);
     if (isParent) {
       try { setUsers(await base44.entities.User.list()); } catch { setUsers([]); }
     }
@@ -50,6 +50,11 @@ export default function Family() {
   if (userLoading || loading) return <Loading text="Loading your family..." />;
 
   const ranked = [...members].sort((a, b) => (b.points || 0) - (a.points || 0));
+  const familyLabel = (m) => {
+    if (m.created_by_id === familyKey) return "Your family";
+    const parent = members.find((x) => x.created_by_id === m.created_by_id && x.role === "parent");
+    return parent ? `${parent.name}'s family` : "Another family";
+  };
 
   return (
     <div>
@@ -68,17 +73,17 @@ export default function Family() {
           ) : (
             <ul className="space-y-2.5">
               {ranked.map((m, i) => (
-                <li key={m.id} className="flex items-center gap-4 rounded-2xl bg-[#F7F5EF] px-4 py-3.5">
+                <li key={m.id} className={`flex items-center gap-4 rounded-2xl px-4 py-3.5 ${m.created_by_id === familyKey ? "bg-emerald-50 ring-1 ring-emerald-900/15" : "bg-[#F7F5EF]"}`}>
                   <span className="w-5 text-sm text-emerald-900/40">{i + 1}</span>
                   <span className="text-xl">{m.emoji || "🙂"}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-emerald-950">{m.name}</p>
-                    <p className="text-xs text-emerald-900/45 capitalize">
-                      {m.role}{m.streak_days ? ` · 🔥 ${m.streak_days}-day streak` : ""}
+                    <p className="text-xs text-emerald-900/45">
+                      {familyLabel(m)} · <span className="capitalize">{m.role}</span>{m.streak_days ? ` · 🔥 ${m.streak_days}-day streak` : ""}
                     </p>
                   </div>
                   <span className="text-sm font-semibold text-emerald-900">{m.points || 0} ⭐</span>
-                  {isParent && (
+                  {isParent && m.created_by_id === familyKey && (
                     <div className="flex gap-1">
                       <button onClick={() => { setPendingAction(() => () => { setEditing(m); setDialogOpen(true); }); setPinOpen(true); }} className="p-1.5 rounded-lg text-emerald-900/50 hover:bg-emerald-900/10 hover:text-emerald-900">
                         <Pencil className="w-3.5 h-3.5" />
