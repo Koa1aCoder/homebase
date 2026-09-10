@@ -5,6 +5,7 @@ import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import MemberFormDialog from "@/components/family/MemberFormDialog";
+import FamilyGoalCard from "@/components/family/FamilyGoalCard";
 import PinGate from "@/components/chores/PinGate";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ export default function Family() {
         )}
       </PageHeader>
       <div className="grid gap-5">
+        <FamilyGoalCard />
         <Card title="Leaderboard" emoji="⭐" to="/leaderboard" action="Star board">
           {ranked.length === 0 ? (
             <Empty emoji="👨‍👩‍👧" text="No family members yet." />
