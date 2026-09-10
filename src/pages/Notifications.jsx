@@ -4,23 +4,41 @@ import PageHeader from "@/components/homebase/PageHeader";
 import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
+import NotificationFormDialog from "@/components/notifications/NotificationFormDialog";
+import useCurrentUser from "@/hooks/useCurrentUser";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 export default function Notifications() {
+  const { isParent, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
-  useEffect(() => {
-    (async () => {
-      setItems(await base44.entities.Notification.list("-created_date"));
-      setLoading(false);
-    })();
-  }, []);
+  const load = async () => {
+    setItems(await base44.entities.Notification.list("-created_date"));
+    setLoading(false);
+  };
 
-  if (loading) return <Loading text="Loading notifications..." />;
+  useEffect(() => { if (!userLoading) load(); }, [userLoading]);
+
+  const send = async (data) => {
+    await base44.entities.Notification.create({ ...data, read: false });
+    setDialogOpen(false);
+    load();
+  };
+
+  if (userLoading || loading) return <Loading text="Loading notifications..." />;
 
   return (
     <div>
-      <PageHeader emoji="🔔" title="Notifications" subtitle="Everything that needs your attention." />
+      <PageHeader emoji="🔔" title="Notifications" subtitle="Everything that needs your attention.">
+        {isParent && (
+          <Button onClick={() => setDialogOpen(true)} className="bg-emerald-900 text-emerald-50 hover:bg-emerald-800 rounded-full">
+            <Plus className="w-4 h-4 mr-1" /> Send notification
+          </Button>
+        )}
+      </PageHeader>
       <Card title="Recent" emoji="📥">
         {items.length === 0 ? (
           <Empty text="You're all caught up! Nothing needs your attention right now." />
@@ -38,6 +56,9 @@ export default function Notifications() {
           </ul>
         )}
       </Card>
+      {isParent && (
+        <NotificationFormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onSave={send} />
+      )}
     </div>
   );
 }
