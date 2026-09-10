@@ -7,7 +7,7 @@ export default function ChoresCard({ chores, members, onComplete }) {
   return (
     <Card title="Today's chores" emoji="✅" to="/chores">
       {chores.length === 0 ? (
-        <Empty text="No chores due today." />
+        <Empty emoji="📝" text="No chores yet — add some to get started!" />
       ) : (
         <ul className="space-y-2">
           {chores.map((c) => (
