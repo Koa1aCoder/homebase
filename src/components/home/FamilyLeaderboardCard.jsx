@@ -6,7 +6,9 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 const MEDALS = ["🥇", "🥈", "🥉"];
 
 export default function FamilyLeaderboardCard() {
-  const { members, familyKey } = useCurrentUser();
+  const { members, familyKey, loading } = useCurrentUser();
+
+  if (loading || !members) return null;
 
   const groups = {};
   members.forEach((m) => {
