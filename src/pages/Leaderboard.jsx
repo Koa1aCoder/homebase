@@ -5,6 +5,7 @@ import PageHeader from "@/components/homebase/PageHeader";
 import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
+import useCurrentUser from "@/hooks/useCurrentUser";
 
 const COLORS = ["#047857", "#0891b2", "#d97706", "#be185d", "#7c3aed", "#65a30d", "#dc2626", "#0d9488"];
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -15,6 +16,7 @@ export default function Leaderboard() {
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
   const [chores, setChores] = useState([]);
+  const { member: linkedMember, familyKey } = useCurrentUser();
 
   useEffect(() => {
     (async () => {
@@ -34,6 +36,15 @@ export default function Leaderboard() {
   const ranked = [...kids].sort((a, b) => (b.points || 0) - (a.points || 0));
   const doneCount = (id) => chores.filter((c) => c.assigned_to === id && c.status === "done").length;
   const maxPoints = Math.max(1, ...ranked.map((m) => m.points || 0));
+
+  const distinctFamilies = new Set(members.map((m) => m.created_by_id).filter(Boolean));
+  const onlyFamily = distinctFamilies.size === 1;
+  const isOwnFamily = (m) => m.created_by_id === familyKey || (!linkedMember && onlyFamily);
+  const familyLabel = (m) => {
+    if (isOwnFamily(m)) return "Your family";
+    const parent = members.find((x) => x.created_by_id === m.created_by_id && x.role === "parent");
+    return parent ? `${parent.name}'s family` : "Another family";
+  };
 
   if (ranked.length === 0) {
     return (
@@ -61,6 +72,7 @@ export default function Leaderboard() {
                   <div className="text-2xl sm:text-3xl">{MEDALS[idx] || "🎖️"}</div>
                   <div className="mt-1 text-3xl sm:text-4xl">{kid.emoji || "🧒"}</div>
                   <p className="mt-1 text-sm font-medium text-emerald-950 text-center truncate w-full">{kid.name}</p>
+                  <p className="text-[11px] text-emerald-900/45 text-center truncate w-full">{familyLabel(kid)}</p>
                   <p className="text-xs text-emerald-900/55">{kid.points || 0} ⭐</p>
                   <motion.div
                     initial={{ height: 0 }}
@@ -86,12 +98,15 @@ export default function Leaderboard() {
             const pct = Math.round(((kid.points || 0) / maxPoints) * 100);
             const color = COLORS[i % COLORS.length];
             return (
-              <li key={kid.id} className="flex items-center gap-3">
+              <li key={kid.id} className={`flex items-center gap-3 rounded-2xl px-2.5 py-2 ${isOwnFamily(kid) ? "bg-emerald-50 ring-1 ring-emerald-900/15" : ""}`}>
                 <span className="w-6 text-center text-sm font-semibold text-emerald-900/45">{i + 1}</span>
                 <span className="text-2xl shrink-0">{kid.emoji || "🧒"}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between mb-1">
-                    <p className="text-sm font-medium text-emerald-950 truncate">{kid.name}</p>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-emerald-950 truncate">{kid.name}</p>
+                      <p className="text-[11px] text-emerald-900/45 truncate">{familyLabel(kid)}</p>
+                    </div>
                     <p className="text-xs text-emerald-900/55 shrink-0 ml-2">
                       {doneCount(kid.id)} chores · {kid.points || 0} ⭐
                     </p>
