@@ -6,7 +6,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 const MEDALS = ["🥇", "🥈", "🥉"];
 
 export default function FamilyLeaderboardCard() {
-  const { members, familyKey, loading } = useCurrentUser();
+  const { member, members, familyKey, loading } = useCurrentUser();
 
   if (loading || !members) return null;
 
@@ -21,7 +21,11 @@ export default function FamilyLeaderboardCard() {
       const total = list.reduce((s, m) => s + (m.points || 0), 0);
       const parent = list.find((m) => m.role === "parent");
       const label = parent?.name || list[0]?.name || "Family";
-      return { key, total, label, isOwn: key === familyKey };
+      // Own family is the one matching the resolved family key. When the user
+      // has no linked member and only one family exists, treat it as theirs so
+      // their own family isn't shown as "<parent>'s family".
+      const isOwn = key === familyKey || (!member && Object.keys(groups).length === 1);
+      return { key, total, label, isOwn };
     })
     .sort((a, b) => b.total - a.total);
 

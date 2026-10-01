@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 
 export default function Family() {
-  const { isParent, familyKey, loading: userLoading } = useCurrentUser();
+  const { isParent, member, familyKey, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
   const [users, setUsers] = useState([]);
@@ -50,8 +50,11 @@ export default function Family() {
   if (userLoading || loading) return <Loading text="Loading your family..." />;
 
   const ranked = [...members].sort((a, b) => (b.points || 0) - (a.points || 0));
+  const distinctFamilies = new Set(members.map((m) => m.created_by_id).filter(Boolean));
+  const onlyFamily = distinctFamilies.size === 1;
+  const isOwnFamily = (m) => m.created_by_id === familyKey || (!member && onlyFamily);
   const familyLabel = (m) => {
-    if (m.created_by_id === familyKey) return "Your family";
+    if (isOwnFamily(m)) return "Your family";
     const parent = members.find((x) => x.created_by_id === m.created_by_id && x.role === "parent");
     return parent ? `${parent.name}'s family` : "Another family";
   };
@@ -73,7 +76,7 @@ export default function Family() {
           ) : (
             <ul className="space-y-2.5">
               {ranked.map((m, i) => (
-                <li key={m.id} className={`flex items-center gap-4 rounded-2xl px-4 py-3.5 ${m.created_by_id === familyKey ? "bg-emerald-50 ring-1 ring-emerald-900/15" : "bg-[#F7F5EF]"}`}>
+                <li key={m.id} className={`flex items-center gap-4 rounded-2xl px-4 py-3.5 ${isOwnFamily(m) ? "bg-emerald-50 ring-1 ring-emerald-900/15" : "bg-[#F7F5EF]"}`}>
                   <span className="w-5 text-sm text-emerald-900/40">{i + 1}</span>
                   <span className="text-xl">{m.emoji || "🙂"}</span>
                   <div className="min-w-0 flex-1">
