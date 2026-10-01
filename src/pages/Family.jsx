@@ -86,7 +86,7 @@ export default function Family() {
                     </p>
                   </div>
                   <span className="text-sm font-semibold text-emerald-900">{m.points || 0} ⭐</span>
-                  {isParent && m.created_by_id === familyKey && (
+                  {isParent && isOwnFamily(m) && (
                     <div className="flex gap-1">
                       <button onClick={() => { setPendingAction(() => () => { setEditing(m); setDialogOpen(true); }); setPinOpen(true); }} className="p-1.5 rounded-lg text-emerald-900/50 hover:bg-emerald-900/10 hover:text-emerald-900">
                         <Pencil className="w-3.5 h-3.5" />
