@@ -5,6 +5,7 @@ import Card from "@/components/homebase/Card";
 import Empty from "@/components/homebase/Empty";
 import Loading from "@/components/homebase/Loading";
 import MemberFormDialog from "@/components/family/MemberFormDialog";
+import LinkRequestsCard from "@/components/family/LinkRequestsCard";
 import FamilyGoalCard from "@/components/family/FamilyGoalCard";
 import PinGate from "@/components/chores/PinGate";
 import useCurrentUser from "@/hooks/useCurrentUser";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 
 export default function Family() {
-  const { isParent, member, familyKey, loading: userLoading } = useCurrentUser();
+  const { isParent, user, member, familyKey, familyMembers, loading: userLoading } = useCurrentUser();
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState([]);
   const [users, setUsers] = useState([]);
@@ -69,6 +70,21 @@ export default function Family() {
         )}
       </PageHeader>
       <div className="grid gap-5">
+        {isParent && (
+          <LinkRequestsCard
+            user={user}
+            linkedUserIds={new Set((familyMembers || []).map((m) => m.user_id).filter(Boolean))}
+            onLinked={load}
+          />
+        )}
+        {!isParent && !member && user?.parent_email && (
+          <Card title="Parent link pending" emoji="🔗">
+            <p className="text-sm text-emerald-900/60">
+              Waiting for <span className="font-medium text-emerald-950">{user.parent_email}</span> to approve your
+              link. Once approved, your family's chores and stars appear here.
+            </p>
+          </Card>
+        )}
         <FamilyGoalCard />
         <Card title="Leaderboard" emoji="⭐" to="/leaderboard" action="Star board">
           {ranked.length === 0 ? (

@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UserPlus, Mail, Lock, Loader2 } from "lucide-react";
+import { UserPlus, Mail, Lock, Loader2, Link2 } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
@@ -19,6 +19,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  const [parentEmail, setParentEmail] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,6 +46,16 @@ export default function Register() {
       const result = await base44.auth.verifyOtp({ email, otpCode });
       if (result?.access_token) {
         base44.auth.setToken(result.access_token);
+      }
+      if (parentEmail.trim()) {
+        try {
+          await base44.auth.updateMe({ parent_email: parentEmail.trim() });
+        } catch {
+          toast({
+            title: "Couldn't send the link request",
+            description: "Your account is ready. You can link to a parent from the Family page later.",
+          });
+        }
       }
       window.location.href = safeReturnTo();
     } catch (err) {
@@ -215,6 +226,24 @@ export default function Register() {
               required
             />
           </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="parentEmail">
+            Link to a parent's account{" "}
+            <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <div className="relative">
+            <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="parentEmail"
+              type="email"
+              placeholder="parent@example.com"
+              value={parentEmail}
+              onChange={(e) => setParentEmail(e.target.value)}
+              className="pl-10 h-12"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">Kids: your parent approves the link, then you join their family.</p>
         </div>
         <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
           {loading ? (
