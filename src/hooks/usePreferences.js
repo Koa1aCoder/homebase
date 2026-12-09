@@ -36,7 +36,6 @@ const defaults = {
   defaultChorePoints: 10,
   pointLimit: 500,
   rewardApproval: true,
-  parentPin: "",
   profileVisibility: "family",
   language: "en",
   timezone: "auto",
@@ -49,7 +48,12 @@ export default function usePreferences() {
   const [prefs, setPrefs] = useState(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      return { ...defaults, ...(raw ? JSON.parse(raw) : {}) };
+      const stored = raw ? JSON.parse(raw) : {};
+      if (stored.parentPin) {
+        delete stored.parentPin;
+        localStorage.setItem(KEY, JSON.stringify(stored));
+      }
+      return { ...defaults, ...stored };
     } catch {
       return defaults;
     }

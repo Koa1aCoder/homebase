@@ -13,15 +13,16 @@ export default function PrivacySection({ prefs, setPref, isParent, onToast }) {
     <div className="space-y-5">
       <SettingsCard emoji="🔒" title="Privacy & Safety" description="Keep your family secure.">
         {isParent && (
-          <Row label="Parent PIN" description="Required for parent-only actions">
-            <TextField
-              type="password"
-              value={prefs.parentPin}
-              onChange={(v) => setPref("parentPin", v.slice(0, 4))}
-              placeholder="4 digits"
-              width={120}
-            />
-          </Row>
+          <ActionRow
+            label="Parent PIN"
+            description="Approval PIN on this device (parent actions are enforced by your account role)"
+            buttonLabel="Reset"
+            onClick={() => {
+              localStorage.removeItem("homebase_parent_pin_hash");
+              localStorage.removeItem("homebase_parent_pin");
+              onToast("Parent PIN cleared — you'll set a new one at your next approval");
+            }}
+          />
         )}
         <Row label="Kid permissions" description="What kids can do without approval">
           <span className="text-xs text-emerald-900/50">Redeem with approval</span>

@@ -42,20 +42,7 @@ export default function RewardShop() {
     if (!member || (member.points || 0) < reward.cost) return;
     setBusy(true);
     try {
-      await base44.entities.Redemption.create({
-        reward_id: reward.id,
-        reward_title: reward.title,
-        reward_emoji: reward.emoji || "🎁",
-        member_id: member.id,
-        member_name: member.name,
-        points_spent: reward.cost,
-        status: "pending",
-      });
-      await base44.entities.FamilyMember.update(member.id, { points: (member.points || 0) - reward.cost });
-      if (reward.stock != null && reward.stock > 0) {
-        const newStock = reward.stock - 1;
-        await base44.entities.Reward.update(reward.id, { stock: newStock, active: newStock > 0 });
-      }
+      await base44.functions.invoke("redeemReward", { reward_id: reward.id, member_id: member.id });
     } finally {
       await load();
     }
@@ -78,14 +65,12 @@ export default function RewardShop() {
   };
 
   const fulfill = async (red) => {
-    await base44.entities.Redemption.update(red.id, { status: "fulfilled" });
+    await base44.functions.invoke("resolveRedemption", { redemption_id: red.id, action: "fulfill" });
     await load();
   };
 
   const refund = async (red) => {
-    const m = members.find((mm) => mm.id === red.member_id);
-    if (m) await base44.entities.FamilyMember.update(m.id, { points: (m.points || 0) + red.points_spent });
-    await base44.entities.Redemption.update(red.id, { status: "cancelled" });
+    await base44.functions.invoke("resolveRedemption", { redemption_id: red.id, action: "cancel" });
     await load();
   };
 

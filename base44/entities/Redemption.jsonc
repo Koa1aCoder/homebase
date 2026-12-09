@@ -18,6 +18,10 @@
     "member_name": {
       "type": "string"
     },
+    "member_user_id": {
+      "type": "string",
+      "description": "User account the redemption belongs to (set server-side)"
+    },
     "points_spent": {
       "type": "number"
     },
@@ -38,10 +42,15 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
+        {
+          "data.member_user_id": "{{user.id}}"
+        },
         {
           "created_by_id": "{{user.id}}"
         },
@@ -53,28 +62,14 @@
       ]
     },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }

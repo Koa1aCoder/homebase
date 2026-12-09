@@ -48,7 +48,7 @@ export default function Home() {
 
   const completeChore = async (chore) => {
     setChores((prev) => prev.map((c) => (c.id === chore.id ? { ...c, status: "awaiting_approval" } : c)));
-    await base44.entities.Chore.update(chore.id, { status: "awaiting_approval" });
+    await base44.functions.invoke("submitChore", { chore_id: chore.id });
   };
 
   const toggleTask = async (task) => {

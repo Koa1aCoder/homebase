@@ -10,26 +10,44 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const KEY = "homebase_parent_pin";
+// The PIN is a convenience lock on this device only. Parent-only actions are
+// enforced server-side by the account's role, so only a hash is ever stored.
+const KEY = "homebase_parent_pin_hash";
+const LEGACY_KEY = "homebase_parent_pin";
+
+const hashPin = async (pin) => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+};
 
 export default function PinGate({ open, onOpenChange, onSuccess }) {
-  const [existing, setExisting] = useState(null);
+  const [storedHash, setStoredHash] = useState(null);
   const [pin, setPin] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (open) {
-      setExisting(localStorage.getItem(KEY));
-      setPin("");
-      setConfirm("");
-      setError("");
-    }
+    if (!open) return;
+    let cancelled = false;
+    (async () => {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      let hash = localStorage.getItem(KEY);
+      if (legacy) {
+        hash = await hashPin(legacy);
+        localStorage.setItem(KEY, hash);
+        localStorage.removeItem(LEGACY_KEY);
+      }
+      if (!cancelled) setStoredHash(hash || null);
+    })();
+    setPin("");
+    setConfirm("");
+    setError("");
+    return () => { cancelled = true; };
   }, [open]);
 
-  const submit = () => {
-    if (existing) {
-      if (pin === existing) {
+  const submit = async () => {
+    if (storedHash) {
+      if ((await hashPin(pin)) === storedHash) {
         onSuccess();
         onOpenChange(false);
       } else {
@@ -44,7 +62,7 @@ export default function PinGate({ open, onOpenChange, onSuccess }) {
         setError("PINs don't match");
         return;
       }
-      localStorage.setItem(KEY, pin);
+      localStorage.setItem(KEY, await hashPin(pin));
       onSuccess();
       onOpenChange(false);
     }
@@ -55,10 +73,10 @@ export default function PinGate({ open, onOpenChange, onSuccess }) {
       <DialogContent className="max-w-xs rounded-3xl">
         <DialogHeader>
           <DialogTitle className="text-emerald-950">
-            {existing ? "Parent PIN" : "Set a parent PIN"}
+            {storedHash ? "Parent PIN" : "Set a parent PIN"}
           </DialogTitle>
           <DialogDescription>
-            {existing
+            {storedHash
               ? "Enter the PIN to approve this chore."
               : "Create a PIN parents will use to approve chores."}
           </DialogDescription>
@@ -73,7 +91,7 @@ export default function PinGate({ open, onOpenChange, onSuccess }) {
             className="tracking-[0.4em] text-center"
             autoFocus
           />
-          {!existing && (
+          {!storedHash && (
             <Input
               type="password"
               inputMode="numeric"

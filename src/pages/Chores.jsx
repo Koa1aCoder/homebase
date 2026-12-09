@@ -51,7 +51,7 @@ export default function Chores() {
 
   const complete = async (chore) => {
     setChores((p) => p.map((c) => (c.id === chore.id ? { ...c, status: "awaiting_approval" } : c)));
-    await base44.entities.Chore.update(chore.id, { status: "awaiting_approval" });
+    await base44.functions.invoke("submitChore", { chore_id: chore.id });
   };
 
   const remove = async (chore) => {
